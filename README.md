@@ -10,10 +10,13 @@ pytest -q
 
 | Tarea | Estado |
 | --- | --- |
-| T00 a T07 | hechas y probadas; la cadena completa corre sobre el sedán P2705 |
-| T08 a T13 | pendientes: falta esa parte del plan |
+| T00 a T11 | hechas y probadas sobre el sedán P2705 |
+| T12 (GTK 4) y T13 (empaquetado, calibración) | pendientes |
 
-El modelo de prueba no está en el repo: copiar `P2705.pdo` a `tests/fixtures/`
-(sin él, sus pruebas se saltan).
+```
+pdovoro-cli tests/fixtures/P2705.pdo -o salida
+```
+
+Ver `PROGRESS.md`.
 
 Licencia: GPL-3.0-or-later.
