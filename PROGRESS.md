@@ -12,6 +12,7 @@ La cadena completa funciona por línea de comandos (T00 a T11). T00 a T14 hechas
 ### [/] In Progress
 - (nada)
 ### [x] Done
+- [x] T15 registro de la película en la cama (`registro.py`): `marcas.3mf`, `banda.3mf`, `posiciones.txt` y línea de corte, tomado de `puzzle_transfer.py`; cada `hojaN.3mf` es un solo objeto en coordenadas de cama. Sin probar impreso
 - [x] Tests propios de T08, T09 y T10 (`tests/test_exportadores.py`)
 - [x] Probado con `.pdo` texturizados reales: la convención de `v` coincide con el PDF de Pepakura
 - [x] T00 a T07

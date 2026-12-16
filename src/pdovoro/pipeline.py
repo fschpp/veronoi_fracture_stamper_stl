@@ -16,8 +16,9 @@ from .malla import reparar
 from .mapa import escribir_mapa
 from .pdf_pelicula import escribir_pelicula
 from .pdo_io import cargar_modelo
+from .registro import AREA, escribir_posiciones
 from .regiones import construir_regiones, metricas_regiones
-from .tmf import exportar_hojas, exportar_nucleo
+from .tmf import exportar_hojas, exportar_nucleo, exportar_registro
 
 
 class Cancelado(Exception):
@@ -77,6 +78,8 @@ def generar(a, p, carpeta, progreso=lambda f, msg: None, cancelar=lambda: False)
     if not incluidas or len(incluidas) > p.max_caras:
         raise ErrorEntrada(f'{len(incluidas)} caras incluidas (se admiten de 1 a {p.max_caras}). '
                            'Con cientos de caras diminutas este método no sirve.')
+    if p.hoja[0] > AREA[0] or p.hoja[1] > AREA[1]:
+        raise ErrorEntrada(f'la hoja no puede superar {AREA[0]:g} x {AREA[1]:g} mm (marcas y banda en la cama)')
     carpeta = Path(carpeta)
     tmp = carpeta / '.tmp'
     shutil.rmtree(tmp, ignore_errors=True)
@@ -96,7 +99,9 @@ def generar(a, p, carpeta, progreso=lambda f, msg: None, cancelar=lambda: False)
         etapa(0.70, 'película')
         pelicula = escribir_pelicula(hojas, a.modelo, R, caras, p, str(tmp / 'pelicula.pdf'))
         etapa(0.85, '3MF')
-        _, av1 = exportar_hojas(hojas, str(tmp))
+        _, av1, posiciones = exportar_hojas(hojas, str(tmp))
+        posiciones = {**exportar_registro(str(tmp)), **posiciones}
+        escribir_posiciones(tmp / 'posiciones.txt', posiciones)
         _, av2 = exportar_nucleo(R, str(tmp))
         etapa(0.95, 'mapa')
         escribir_mapa(hojas, caras, a.modelo, R, p, str(tmp / 'mapa_armado.pdf'))

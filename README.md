@@ -35,11 +35,13 @@ Al abrir un .pdo, la pestaña **Vista 3D** muestra el modelo con sus texturas (o
 Hacerla en este orden y anotar los resultados.
 
 1. `pdovoro-cli --prueba-F 40 -o salida_F`
-2. Abrir `hoja1.3mf` en Bambu Studio. Si avisa que no es de Bambu Lab y carga solo la geometría, aceptar. No usar el acomodo automático (tecla A) ni mover piezas sueltas. Las piezas deben ser placas de 3 mm apoyadas en la cama, en la misma disposición que la película.
-3. Imprimir `pelicula.pdf` en la láser al 100 %, sin ajustar. Las cruces deben estar a 190 × 220 mm (±0,3).
-4. Transferir: la F debe verse legible y no espejada desde fuera (en el PDF se ve espejada, es correcto).
-5. Juntas de 0,3 mm o menos y desfase del dibujo entre vecinas de 0,5 mm o menos. Si no, ajustar la holgura (0,10 a 0,25) o el sangrado.
-6. Recién entonces, el sedán de 150 mm.
+2. Imprimir `pelicula.pdf` en la láser al 100 %, sin ajustar, y cortar por la línea punteada. Las cruces deben estar a 196 × 226,5 mm (±0,3).
+3. Imprimir `marcas.3mf`. En cada 3MF, llevar el objeto al X, Y que indica `posiciones.txt`, sin usar el acomodo automático (tecla A).
+4. Sin retirar la placa, apoyar la película con el tóner hacia arriba, haciendo coincidir sus cruces con las impresas.
+5. Imprimir `banda.3mf` para sujetar la película y después `hoja1.3mf`.
+6. Transferir: la F debe verse legible y no espejada desde fuera (en el PDF se ve espejada, es correcto).
+7. Juntas de 0,3 mm o menos y desfase del dibujo entre vecinas de 0,5 mm o menos. Si no, ajustar la holgura (0,10 a 0,25) o el sangrado.
+8. Recién entonces, el sedán de 150 mm.
 
 Licencia: GPL-3.0-or-later (el lector PDO es un port de rodrigorc/papercraft).
 

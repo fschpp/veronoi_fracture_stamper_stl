@@ -4,12 +4,15 @@ import subprocess
 
 import numpy as np
 import pytest
+import trimesh
 from PIL import Image
 
 from conftest import cubo_modelo
 from pdovoro.calibracion import modelo_prueba_F
+from pdovoro.errores import ErrorEntrada
 from pdovoro.parametros import Parametros
 from pdovoro.pipeline import analizar_modelo, generar
+from pdovoro.registro import cruces_en_pelicula, pelicula_a_cama
 from pdovoro.tmf import guardar_3mf, limpiar, verificar_3mf
 
 poppler = pytest.mark.skipif(not (shutil.which('pdftoppm') and shutil.which('pdftotext')),
@@ -37,17 +40,40 @@ def test_pelicula_hojas_cruces_y_rotulos(salida):
     subprocess.run(['pdftoppm', '-r', '100', '-png', '-singlefile', str(d / 'pelicula.pdf'), str(d / 'pag')], check=True)
     img = np.asarray(Image.open(d / 'pag.png').convert('L'))
     px = 100 / 25.4
-    for x in (10, 200):                  # cruces de la hoja de 190 x 220 centrada en A4
-        for y in (38.5, 258.5):
-            zona = img[int((y - 1) * px):int((y + 1) * px), int((x - 3) * px):int((x - 1) * px)]
-            assert zona.min() < 220, (x, y)
+    for x, y in cruces_en_pelicula():              # brazo horizontal de cada cruz
+        yy = 297 - y
+        zona = img[int((yy - 1) * px):int((yy + 1) * px), int((x - 4) * px):int((x - 2) * px)]
+        assert zona.min() < 128, (x, y)
 
 
 def test_3mf_piezas_apoyadas(salida):
     d, r = salida
     for h in r.hojas:
         v = verificar_3mf(d / f'hoja{h.numero}.3mf')
-        assert v['objetos'] == len(h.piezas) and not v['malas']
+        assert v['objetos'] == 1 and not v['malas']
+        m, = trimesh.load(d / f'hoja{h.numero}.3mf', file_type='3mf').geometry.values()
+        assert len(m.split()) >= len(h.piezas) and m.bounds[0][2] == 0
+        assert (m.bounds[0][:2] >= (29, 14.5)).all() and (m.bounds[1][:2] <= (227, 243)).all()
+
+
+def test_registro(salida):
+    d, _ = salida
+    # las cruces del PDF caen sobre las marcas impresas en la cama
+    marcas = {pelicula_a_cama(x, y) for x, y in cruces_en_pelicula()}
+    assert marcas == {(x, y) for x in (30, 226) for y in (15.5, 242)}
+    texto_pos = (d / 'posiciones.txt').read_text(encoding='utf-8')
+    for nombre, z in (('marcas', (0, 0.2)), ('banda', (0, 0.4))):
+        m, = trimesh.load(d / f'{nombre}.3mf', file_type='3mf').geometry.values()
+        assert m.is_watertight and np.allclose(m.bounds[:, 2], z)
+        x, y = m.bounds.mean(0)[:2]
+        assert f'{nombre}.3mf: X={x:.2f}  Y={y:.2f}' in texto_pos
+    assert 'hoja1.3mf: X=' in texto_pos
+
+
+def test_hoja_demasiado_grande(tmp_path):
+    p = Parametros(tamano_mm=40, hoja=(200.0, 220.0))
+    with pytest.raises(ErrorEntrada):
+        generar(analizar_modelo(cubo_modelo(40), p), p, tmp_path)
 
 
 def test_3mf_recorta_z_y_detecta_abiertas(tmp_path, cubo):

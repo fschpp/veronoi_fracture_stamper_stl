@@ -50,8 +50,8 @@ class Ventana(Gtk.ApplicationWindow):
                     if campo == 'semilla_azar':
                         self._boton('🎲 Otra semilla', lambda _b, w=w: w.set_value(random.randrange(10000)), caja.append)
         caja = self._grupo(panel, 'Hoja')
-        self.hoja_ancho = self._spin(estado.p.hoja[0], 50, 210, 1, 0)
-        self.hoja_alto = self._spin(estado.p.hoja[1], 50, 297, 1, 0)
+        self.hoja_ancho = self._spin(estado.p.hoja[0], 50, 190, 1, 0)
+        self.hoja_alto = self._spin(estado.p.hoja[1], 50, 220, 1, 0)
         self._fila(caja, 'Ancho', self.hoja_ancho)
         self._fila(caja, 'Alto', self.hoja_alto)
         caja = self._grupo(panel, 'Salida')

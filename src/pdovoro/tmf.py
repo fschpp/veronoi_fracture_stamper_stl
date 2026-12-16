@@ -3,6 +3,7 @@ import os, zipfile, numpy as np, trimesh
 import manifold3d as m3
 from xml.sax.saxutils import quoteattr
 from .geom import tm_of, mat, rz
+from .registro import EN_CAMA, centro, malla, solidos_banda, solidos_marcas
 
 NS = 'http://schemas.microsoft.com/3dmanufacturing/core/2015/02'
 CT = ('<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
@@ -77,9 +78,10 @@ def _colocada(pz):
     return tm
 
 def exportar_hojas(hojas, carpeta):
-    rutas, avisos = [], []
+    """Un 3MF por hoja, con todas las piezas en un solo objeto para moverlo de una vez."""
+    rutas, avisos, posiciones = [], [], {}
     for h in hojas:
-        objs = []
+        Vs, Fs, base = [], [], 0
         for pz in h.piezas:
             tm = _colocada(pz)
             try:
@@ -88,13 +90,23 @@ def exportar_hojas(hojas, carpeta):
                     avisos.append(f'pieza {pz.id}: no quedó cerrada tras limpiar')
             except Exception:
                 V, F = tm.vertices, tm.faces; avisos.append(f'pieza {pz.id}: manifold rechazó la malla')
-            objs.append((f'pieza_{pz.id}', V, F))
-        ruta = os.path.join(carpeta, f'hoja{h.numero}.3mf'); guardar_3mf(ruta, objs)
-        v = verificar_3mf(ruta)
-        if v['malas']:
-            avisos.append(f'hoja{h.numero}.3mf: piezas con problemas: {v["malas"]}')
+            Vs.append(np.asarray(V) + [*EN_CAMA, 0]); Fs.append(np.asarray(F) + base); base += len(V)
+        V, F = np.vstack(Vs), np.vstack(Fs)
+        nombre = f'hoja{h.numero}.3mf'
+        ruta = os.path.join(carpeta, nombre); guardar_3mf(ruta, [(f'hoja{h.numero}', V, F)])
+        if verificar_3mf(ruta)['malas']:
+            avisos.append(f'{nombre}: la malla tiene problemas')
+        posiciones[nombre] = centro(V)
         rutas.append(ruta)
-    return rutas, avisos
+    return rutas, avisos, posiciones
+
+def exportar_registro(carpeta):
+    posiciones = {}
+    for nombre, solidos in (('marcas.3mf', solidos_marcas()), ('banda.3mf', solidos_banda())):
+        V, F = malla(solidos)
+        guardar_3mf(os.path.join(carpeta, nombre), [(nombre[:-4], V, F)])
+        posiciones[nombre] = centro(V)
+    return posiciones
 
 def exportar_nucleo(R, carpeta):
     if R.nucleo is None:

@@ -6,17 +6,21 @@ from reportlab.lib.units import mm
 from reportlab.lib.pagesizes import A4
 from .hojas import colocar, arte_xy
 from .arte import dibujar_arte
+from .registro import CORTE, EN_PELICULA, cruces_en_pelicula
 
 def escribir_pelicula(hojas, m, R, caras, p, ruta):
-    W, H = A4
-    ox, oy = (W - p.hoja[0]*mm) / 2, (H - p.hoja[1]*mm) / 2
+    W = A4[0]
+    ox, oy = EN_PELICULA[0]*mm, EN_PELICULA[1]*mm
     c = canvas.Canvas(ruta, pagesize=A4)
     peor, avisos = 0.0, []
     for h in hojas:
-        c.setStrokeGray(0.6); c.setLineWidth(0.1*mm); c.rect(ox, oy, p.hoja[0]*mm, p.hoja[1]*mm)
-        for cx, cy in ((0, 0), (p.hoja[0], 0), (0, p.hoja[1]), (p.hoja[0], p.hoja[1])):   # cruces de registro
-            c.line(ox + (cx-4)*mm, oy + cy*mm, ox + (cx+4)*mm, oy + cy*mm)
-            c.line(ox + cx*mm, oy + (cy-4)*mm, ox + cx*mm, oy + (cy+4)*mm)
+        c.setStrokeGray(0); c.setLineWidth(0.25*mm)
+        c.setDash(3*mm, 3*mm); c.line(0, CORTE*mm, W, CORTE*mm); c.setDash()      # línea de corte
+        for cx, cy in cruces_en_pelicula():
+            c.line((cx-5)*mm, cy*mm, (cx+5)*mm, cy*mm)
+            c.line(cx*mm, (cy-5)*mm, cx*mm, (cy+5)*mm)
+        c.setFillGray(0); c.setFont('Helvetica', 8)
+        c.drawCentredString(W/2, (CORTE - 5)*mm, 'ARRIBA (tóner hacia el filamento)')
         for pz in h.piezas:
             tm = colocar(pz)
             en_base = np.abs(tm.triangles[:, :, 2]).max(1) < 1e-3
@@ -39,7 +43,7 @@ def escribir_pelicula(hojas, m, R, caras, p, ruta):
             c.saveState(); c.translate(ox + P[0]*mm, oy + P[1]*mm); c.rotate(pz.giro)
             c.setFillGray(0); c.setFont('Helvetica', 5); c.drawString(0, 0, pz.id); c.restoreState()
         c.setFont('Helvetica', 6)
-        c.drawString(ox, oy - 6*mm, f'Hoja {h.numero} de {len(hojas)} - imprimir al 100 %, sin ajustar a la página')
+        c.drawString(ox, 4*mm, f'Hoja {h.numero} de {len(hojas)} - imprimir al 100 %, sin ajustar a la página')
         c.showPage()
     c.save()
     return {'sin_dibujo_max': peor, 'avisos': avisos}
