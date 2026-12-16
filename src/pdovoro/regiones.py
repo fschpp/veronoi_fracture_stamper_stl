@@ -1,7 +1,6 @@
 """T04: regiones por cara (con inglete entre caras vecinas) y núcleo interior.
 
-Escrito a partir de la descripción del plan; pendiente de contrastar con
-scripts/regions.py y scripts/verify.py de la referencia.
+De scripts/regions.py y scripts/verify.py de la referencia; las cifras de P2705 coinciden.
 """
 import dataclasses
 import warnings

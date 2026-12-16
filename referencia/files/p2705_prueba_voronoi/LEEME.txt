@@ -1,0 +1,14 @@
+Prueba de factibilidad del plan Voronoi/cara lisa con P2705.pdo (sedán low poly)
+Dependencias: numpy scipy shapely trimesh manifold3d mapbox_earcut reportlab Pillow
+(pip install numpy scipy shapely trimesh manifold3d mapbox_earcut reportlab Pillow)
+
+scripts/pdo_reader.py   lee .pdo (formatos 4, 5 y 6; port a Python 3 del importador de rodrigorc/papercraft)
+                        python3 pdo_reader.py modelo.pdo carpeta  ->  modelo.obj + modelo.mtl (+ texturas si las hay)
+scripts/repair.py       cierra la malla (une en T + tapas de las bandas de rueda)
+scripts/faces.py        agrupa triángulos en caras planas y mide el círculo inscrito
+scripts/regions.py      una placa por cara visible con ingletes locales + núcleo
+scripts/verify.py       solapes, huecos, voladizos:  PDO=P2705.pdo python3 verify.py 150
+scripts/export.py       hojas STL + película PDF vectorial + núcleo en dos mitades:
+                        PDO=P2705.pdo python3 export.py 150 salida
+Correr una escala por proceso (verify.py con varias escalas juntas agota la memoria).
+salida_150mm/           resultado ya generado a 150 mm de largo
