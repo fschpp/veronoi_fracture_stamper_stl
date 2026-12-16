@@ -106,4 +106,7 @@ def matrices_textura(malla, proy, tam_tex):
     bueno = np.abs(np.linalg.det(M)) > 1e-9
     G[sel[bueno]] = np.linalg.solve(M[bueno], uv[bueno])
     ok[sel[bueno]] = True
+    lin = G[:, :2, :]                                   # parte lineal: cairo exige que sea invertible
+    det = lin[:, 0, 0] * lin[:, 1, 1] - lin[:, 0, 1] * lin[:, 1, 0]
+    ok &= np.isfinite(G).all(axis=(1, 2)) & (np.abs(det) > 1e-12)    # UV colapsados: se pintan planos
     return ok, G

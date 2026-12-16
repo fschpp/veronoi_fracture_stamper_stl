@@ -58,25 +58,38 @@ class Escena:
         cr.set_line_join(cairo.LINE_JOIN_ROUND)
         cr.set_line_width(0.8)                            # el trazo del mismo color tapa las costuras
         for j, i in enumerate(proy.idx):
-            (x0, y0), (x1, y1), (x2, y2) = proy.P[j]
-            cr.new_path()
-            cr.move_to(x0, y0)
-            cr.line_to(x1, y1)
-            cr.line_to(x2, y2)
-            cr.close_path()
-            s = float(proy.sombra[j])
-            if ok[j]:
-                nivel = int(round((s - SOMBRA_MIN) / (1 - SOMBRA_MIN) * (NIVELES - 1)))
-                pat = cairo.SurfacePattern(self._textura(int(m.mat[i]), min(max(nivel, 0), NIVELES - 1)))
-                pat.set_extend(cairo.EXTEND_PAD)
-                pat.set_filter(cairo.FILTER_GOOD)
-                g = G[j]
-                pat.set_matrix(cairo.Matrix(g[0, 0], g[0, 1], g[1, 0], g[1, 1], g[2, 0], g[2, 1]))
-                cr.set_source(pat)
-                cr.fill_preserve()
-                cr.stroke()
-            else:
-                cr.set_source_rgb(*(np.clip(m.color[i], 0, 1) * s))
-                cr.fill_preserve()
-                cr.stroke()
+            try:
+                self._triangulo(cr, m, proy, ok, G, j, int(i))
+            except cairo.Error:        # defensa extra; los errores que dejan el contexto en error se evitan antes
+                cr.new_path()
         return len(proy.idx)
+
+    def _triangulo(self, cr, m, proy, ok, G, j, i):
+        (x0, y0), (x1, y1), (x2, y2) = proy.P[j]
+        cr.new_path()
+        cr.move_to(x0, y0)
+        cr.line_to(x1, y1)
+        cr.line_to(x2, y2)
+        cr.close_path()
+        s = float(proy.sombra[j])
+        mat = None
+        if ok[j]:
+            g = G[j]
+            mat = cairo.Matrix(g[0, 0], g[0, 1], g[1, 0], g[1, 1], g[2, 0], g[2, 1])
+            try:
+                cairo.Matrix(*mat).invert()               # invert() actúa en el lugar: probar sobre una copia.
+            except (cairo.Error, ValueError):             # Si no es invertible, set_source deja el contexto
+                mat = None                                # en error para siempre y se pierde el resto del cuadro
+        if mat is not None:
+            nivel = int(round((s - SOMBRA_MIN) / (1 - SOMBRA_MIN) * (NIVELES - 1)))
+            pat = cairo.SurfacePattern(self._textura(int(m.mat[i]), min(max(nivel, 0), NIVELES - 1)))
+            pat.set_extend(cairo.EXTEND_PAD)
+            pat.set_filter(cairo.FILTER_GOOD)
+            pat.set_matrix(mat)
+            cr.set_source(pat)
+            cr.fill_preserve()
+            cr.stroke()
+        else:
+            cr.set_source_rgb(*(np.clip(m.color[i], 0, 1) * s))
+            cr.fill_preserve()
+            cr.stroke()

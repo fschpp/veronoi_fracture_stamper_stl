@@ -109,3 +109,38 @@ def test_pintado_textura():
     assert _pixel(sup, *en(0.90, 0.50)) == (245, 235, 200)               # fondo de la textura
     assert _pixel(sup, *en(0.20, 0.70)) == (245, 235, 200)               # a la izquierda del palo: la F no está espejada
     assert _pixel(sup, *en(0.34, 0.75)) == (0, 0, 0)                      # palo vertical, en la mitad izquierda
+
+
+def test_uv_degenerados_no_cortan_el_cuadro():
+    cairo = pytest.importorskip('cairo')
+    from pdovoro.render3d import Escena
+    for uv_malo in (np.full((3, 2), .3), np.array([[.2, .2], [.4, .4], [.6, .6]])):    # punto y colineales
+        mod = modelo_prueba_F()
+        mod.uv = mod.uv.copy()
+        mod.uv[4] = uv_malo                                      # un triángulo de la cara frontal
+        m = preparar(mod)
+        p = proyectar(m, FRENTE, 640, 480)
+        ok, _ = matrices_textura(m, p, {k: img.size for k, img in mod.texturas.items()})
+        assert ok.sum() == len(p.idx) - 1                        # ese triángulo pasa a pintarse plano
+        sup = cairo.ImageSurface(cairo.FORMAT_ARGB32, 640, 480)
+        Escena(mod).pintar(cairo.Context(sup), 640, 480, FRENTE)  # antes: cairo.Error y el resto sin pintar
+        assert _pixel(sup, 320, 240) != _pixel(sup, 5, 5)
+
+
+def test_un_error_de_cairo_no_corta_el_resto(monkeypatch):
+    cairo = pytest.importorskip('cairo')
+    from pdovoro import render3d
+    e = render3d.Escena(cubo_modelo())
+    original, llamadas = e._triangulo, []
+
+    def roto(cr, m, proy, ok, G, j, i):
+        llamadas.append(j)
+        if j == 0:
+            raise cairo.Error('prueba')
+        return original(cr, m, proy, ok, G, j, i)
+
+    monkeypatch.setattr(e, '_triangulo', roto)
+    sup = cairo.ImageSurface(cairo.FORMAT_ARGB32, 400, 300)
+    e.pintar(cairo.Context(sup), 400, 300, Camara(az=-35, el=30))
+    assert llamadas == list(range(6))
+
