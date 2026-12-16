@@ -18,6 +18,7 @@ from .pdf_pelicula import escribir_pelicula
 from .pdo_io import cargar_modelo
 from .registro import AREA, escribir_posiciones
 from .regiones import construir_regiones, metricas_regiones
+from .unir import unir_partes
 from .tmf import exportar_hojas, exportar_nucleo, exportar_registro
 
 
@@ -46,8 +47,11 @@ def analizar_modelo(m, p):
     if not inf['cerrada']:
         raise ErrorMalla(f"la malla no quedó cerrada: {inf['aristas_abiertas']} aristas abiertas, "
                          f"{inf['aristas_no_variedad']} no variedad")
+    aviso_union = None
+    if p.unir_partes:
+        m, aviso_union = unir_partes(m)
     caras, lab = detectar_caras(m, p)
-    avisos = m.avisos + inf['avisos']
+    avisos = m.avisos + inf['avisos'] + ([aviso_union] if aviso_union else [])
     escala = p.tamano_mm / np.ptp(m.V, axis=0).max()     # unidades de trabajo -> mm
     for c in caras:
         if c.incluida and not c.convexa:

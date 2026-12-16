@@ -22,6 +22,7 @@ def main(argv=None):
     ap.add_argument('--fracturar', choices=['todas', 'solo_grandes', 'ninguna'], default=d.fracturar)
     ap.add_argument('--arriba', choices=['+Y', '+Z'], default=d.arriba)
     ap.add_argument('--sin-nucleo', dest='nucleo', action='store_false')
+    ap.add_argument('--sin-unir', dest='unir_partes', action='store_false')
     ap.add_argument('--excluir', default='', help='ids de cara separados por coma')
     args = vars(ap.parse_args(argv))
     modelo, salida, excluir = args.pop('modelo'), args.pop('salida'), args.pop('excluir')

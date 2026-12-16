@@ -8,10 +8,10 @@ La cadena completa funciona por línea de comandos (T00 a T11). T00 a T14 hechas
 ## Todo List
 ### [ ] Todo
 - [ ] Verificación física, empezando por `--prueba-F 40`
-- [ ] Modelos con partes que se atraviesan: decidir si unirlas antes de cortar (hoy puede quedar una pieza sin cara exterior, con aviso)
 ### [/] In Progress
 - (nada)
 ### [x] Done
+- [x] T16 unir las partes que se atraviesan o se tocan antes de cortar (`unir.py`, activo por defecto, `--sin-unir` para desactivar); colores y UV salen del triángulo de origen
 - [x] T15 registro de la película en la cama (`registro.py`): `marcas.3mf`, `banda.3mf`, `posiciones.txt` y línea de corte, tomado de `puzzle_transfer.py`; cada `hojaN.3mf` es un solo objeto en coordenadas de cama. Sin probar impreso
 - [x] Tests propios de T08, T09 y T10 (`tests/test_exportadores.py`)
 - [x] Probado con `.pdo` texturizados reales: la convención de `v` coincide con el PDF de Pepakura

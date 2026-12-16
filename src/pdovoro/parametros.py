@@ -20,6 +20,7 @@ class Parametros:
     zona_rotulo: float = 4.0
     max_caras: int = 150              # tope de caras incluidas
     max_piezas: int = 300
+    unir_partes: bool = True          # unir las partes que se atraviesan antes de cortar
 
     def a_dict(self):
         return asdict(self)

@@ -17,6 +17,9 @@ pytest -q
 pdovoro-cli tests/fixtures/P2705.pdo -o salida
 ```
 
+Las partes del modelo que se atraviesan o se tocan se unen antes de cortar; con
+`--sin-unir` se cortan tal como vienen.
+
 Interfaz gráfica (PyGObject del sistema):
 
 ```
