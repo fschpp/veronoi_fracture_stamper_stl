@@ -208,10 +208,11 @@ def read_pdo(path):
     r.f64()
     if p.version >= 5:
         p.author, p.comment = r.string(), r.string()
-    if r.u32() != 9999:
+    fin = r.f.read()
+    # Algunos archivos traen, en lugar de 9999: un byte 0, la marca 9998 y 10 dobles
+    variante = len(fin) == 85 and fin[:5] == b"\0" + struct.pack("<I", 9998)
+    if fin != struct.pack("<I", 9999) and not variante:
         raise ValueError("no se encontró la marca de fin: el archivo no se leyó bien")
-    if r.f.read(1):
-        raise ValueError("quedaron datos sin leer al final")
     return p
 
 
@@ -230,13 +231,24 @@ def cargar_modelo(ruta, arriba='+Y') -> Modelo:
     return m
 
 
+def _fuera_de_hoja(pdo, o):
+    """True si todas las partes del objeto están a la izquierda o por encima de la primera hoja."""
+    cajas = [pdo.parts[f.part][1] for f in o.faces if 0 <= f.part < len(pdo.parts)]
+    return bool(cajas) and len(cajas) == len(o.faces) and all(x + w <= 0 or y + h <= 0 for x, y, w, h in cajas)
+
+
 def _a_modelo(pdo, arriba='+Y') -> Modelo:
     if arriba not in ('+Y', '+Z'):
         raise ErrorPDO(f"eje vertical no admitido: {arriba!r} (usar '+Y' o '+Z')")
     V, F, color, mat, uv, base = [], [], [], [], [], 0
-    for o in pdo.objects:
-        if not o.visible:
-            continue
+    visibles = [o for o in pdo.objects if o.visible]
+    apartados = [o for o in visibles if _fuera_de_hoja(pdo, o)]
+    avisos = []
+    if apartados and len(apartados) < len(visibles):
+        n = sum(len(o.faces) for o in apartados)
+        avisos.append(f'se omiten {len(apartados)} objetos desplegados fuera de las hojas ({n} caras)')
+        visibles = [o for o in visibles if o not in apartados]
+    for o in visibles:
         V += o.vertices
         for f in o.faces:
             c = pdo.materials[f.mat].color2d[1:4] if f.mat < len(pdo.materials) else (0.5, 0.5, 0.5)
@@ -255,4 +267,4 @@ def _a_modelo(pdo, arriba='+Y') -> Modelo:
     k = 500.0 / np.ptp(V, axis=0).max()
     texturas = {i: Image.frombytes('RGB', m.size, m.rgb) for i, m in enumerate(pdo.materials) if m.rgb}
     return Modelo(V * k, np.array(F, np.int64), np.array(color, float), np.array(mat, np.int64),
-                  np.array(uv, float) if texturas else None, texturas, k)
+                  np.array(uv, float) if texturas else None, texturas, k, avisos=avisos)

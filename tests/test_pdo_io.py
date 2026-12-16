@@ -46,3 +46,25 @@ def test_textura():
 
 def test_abanico():
     assert len(_a_modelo(pdo_de_prueba(4, Material('c', (1, 1, 0, 0)))).F) == 2
+
+
+@con_p2705
+def test_marca_de_fin_alternativa(tmp_path):
+    datos = open(RUTA, 'rb').read()[:-4] + b'\0' + (9998).to_bytes(4, 'little') + bytes(80)
+    (tmp_path / 'a.pdo').write_bytes(datos)
+    assert len(leer_pdo(tmp_path / 'a.pdo').objects) == 1
+    (tmp_path / 'b.pdo').write_bytes(datos[:-1])
+    with pytest.raises(ErrorPDO):
+        leer_pdo(tmp_path / 'b.pdo')
+
+
+def test_omite_objetos_fuera_de_la_hoja():
+    pdo = pdo_de_prueba(3, Material('c', (1, 1, 0, 0)))
+    dentro = pdo.objects[0]
+    fuera = Obj('logo', True, dentro.vertices, [Face(0, 1, (0, 0, 1), dentro.faces[0].verts)], [])
+    pdo.objects.append(fuera)
+    pdo.parts = [(0, (0, 0, 10, 10), '', []), (1, (-50, -50, 10, 10), '', [])]
+    m = _a_modelo(pdo)
+    assert len(m.F) == 1 and 'fuera de las hojas' in m.avisos[0]
+    pdo.objects = [fuera]                      # si todo está apartado, no se omite nada
+    assert len(_a_modelo(pdo).F) == 1

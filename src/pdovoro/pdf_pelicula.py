@@ -24,7 +24,11 @@ def escribir_pelicula(hojas, m, R, caras, p, ruta):
             tri = caras[pz.cara].tri
             tris = arte_xy(pz, R.V, m.F, tri)
             arte = unary_union([shapely.Polygon(t).buffer(0.002) for t in tris])
-            sin = base.difference(arte.buffer(0.01)).area / base.area
+            if base.is_empty or base.area == 0:      # pieza tapada por otra parte del modelo
+                avisos.append(f'la pieza {pz.id} no tiene superficie en la cama: queda sin dibujo')
+                sin = 0.0
+            else:
+                sin = base.difference(arte.buffer(0.01)).area / base.area
             peor = max(peor, sin)
             if sin > 0.001:
                 avisos.append(f'la pieza {pz.id} tiene {100*sin:.2f} % de base sin dibujo')

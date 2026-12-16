@@ -11,6 +11,7 @@ class Modelo:
     texturas: dict = field(default_factory=dict)   # {material: PIL.Image RGB}
     escala_trabajo: float = 1.0                    # UT = original * escala_trabajo
     nombre: str = ''
+    avisos: list = field(default_factory=list)
 
 @dataclass
 class Cara:

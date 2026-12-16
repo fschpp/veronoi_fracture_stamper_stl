@@ -14,6 +14,11 @@ from .geom import extrude, tm_of, to_man
 from .tipos import Regiones
 
 
+def _se_tocan(a, b):
+    x, y = a.bounding_box(), b.bounding_box()
+    return all(x[k] <= y[k + 3] and y[k] <= x[k + 3] for k in range(3))
+
+
 def construir_regiones(m, caras, lab, p):
     s = p.tamano_mm / np.ptp(m.V, axis=0).max()
     off = m.V.min(0)
@@ -66,9 +71,14 @@ def construir_regiones(m, caras, lab, p):
         return cuerpo ^ modelo if top == 0 else cuerpo
 
     orden = sorted((c.id for c in caras if c.incluida), key=lambda i: -todas[i].area)
-    regs, tomado = {}, m3.Manifold()
+    regs = {}
     for i in orden:
-        partes = sorted((region(i, p.espesor) - tomado).decompose(), key=lambda x: -x.volume())
+        # restar de a una: restar la unión acumulada agota la memoria con algunos modelos (manifold3d 4.0.0)
+        libre = region(i, p.espesor)
+        for otra in regs.values():
+            if _se_tocan(libre, otra):
+                libre = libre - otra
+        partes = sorted(libre.decompose(), key=lambda x: -x.volume())
         if not partes:
             warnings.warn(f'cara {i}: la región quedó vacía')
             continue
@@ -76,14 +86,12 @@ def construir_regiones(m, caras, lab, p):
         if sueltos > 0.05:
             warnings.warn(f'cara {i}: se descartan {sueltos:.2f} mm3 en trozos sueltos')
         regs[i] = partes[0]
-        tomado += partes[0]
 
     nucleo = None
     if p.nucleo:
-        hueco = m3.Manifold()
+        nucleo = modelo
         for i in orden:
-            hueco += region(i, p.espesor + p.holgura, top=0.5)
-        nucleo = modelo - hueco
+            nucleo = nucleo - region(i, p.espesor + p.holgura, top=0.5)
     return Regiones(s, V, [todas[i] for i in orden], regs, modelo, nucleo)
 
 

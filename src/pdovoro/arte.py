@@ -50,6 +50,8 @@ def dibujar_arte(c, ox, oy, clip, tris, color, mat, uv, texturas, sangrado=1.0, 
     # clip: shapely en mm de hoja (base de la pieza + sangrado); tris: (k,3,2) mm de hoja, TODA la cara
     con_tex = {i for i in range(len(tris)) if uv is not None and int(mat[i]) in texturas}
     planos = [i for i in range(len(tris)) if i not in con_tex]
+    if clip.is_empty:                  # pieza sin superficie en la cama: nada que dibujar
+        return
     c.saveState(); c.clipPath(_ruta(c, ox, oy, clip), stroke=0, fill=0)
     for i in planos:                                     # 1) sangrado de los planos
         c.setStrokeColorRGB(*color[i]); c.setLineWidth(2*sangrado*mm); c.setLineJoin(1)

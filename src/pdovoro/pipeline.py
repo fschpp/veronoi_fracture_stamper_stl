@@ -46,7 +46,7 @@ def analizar_modelo(m, p):
         raise ErrorMalla(f"la malla no quedó cerrada: {inf['aristas_abiertas']} aristas abiertas, "
                          f"{inf['aristas_no_variedad']} no variedad")
     caras, lab = detectar_caras(m, p)
-    avisos = list(inf['avisos'])
+    avisos = m.avisos + inf['avisos']
     escala = p.tamano_mm / np.ptp(m.V, axis=0).max()     # unidades de trabajo -> mm
     for c in caras:
         if c.incluida and not c.convexa:
