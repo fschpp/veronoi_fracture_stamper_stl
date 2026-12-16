@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pdovoro"
+version = "0.1.0"
+requires-python = ">=3.11"
+license = { text = "GPL-3.0-or-later" }
+dependencies = [
+    "numpy==2.5.4", "scipy==1.18.1", "shapely==2.2.0", "trimesh==5.2.5",
+    "manifold3d==4.0.0", "reportlab==5.0.1", "Pillow==13.0.0", "mapbox_earcut",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

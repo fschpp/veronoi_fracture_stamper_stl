@@ -1,0 +1,12 @@
+Pruebas de factibilidad del plan "Impresión a color por fractura Voronoi desde Pepakura (.pdo)"
+15 de diciembre de 2026. Probado con: Python 3.12.3, numpy 2.5.4, scipy 1.18.1, shapely 2.2.0, trimesh 5.2.5,
+manifold3d 4.0.0, reportlab 5.0.1, Pillow 13.0.0, mapbox_earcut (última), py7zr solo para abrir el .7z.
+
+Preparación: descomprimir archivo.7z en ./referencia (queda referencia/files/p2705_prueba_voronoi/scripts/...) y copiar P2705.pdo a la carpeta de trabajo.
+  export SCRIPTS=referencia/files/p2705_prueba_voronoi/scripts ; export PDO=P2705.pdo
+
+prototipos/protoA.py   visibilidad por rayos (resultado NEGATIVO: todas las caras salen "visibles" porque la parte de abajo está expuesta; no usar).
+prototipos/protoB.py   fractura Voronoi 2.5D por cara sobre las regiones reales + verificación de volúmenes y solapes.  python3 protoB.py 25 12
+prototipos/protoC.py   fragmentos -> orientación -> acomodo -> PDF de película + 3MF por hoja + recarga estricta.     python3 protoC.py salida_prueba
+prototipos/protoD.py   muestreo de textura UV a 300 dpi, sangrado por píxel válido más cercano y dibujo recortado en PDF (textura sintética).
+muestras/              salidas generadas en esta prueba (hoja1.3mf, hoja2.3mf, pelicula.pdf, textura_test.pdf, cara11_raster.png).
