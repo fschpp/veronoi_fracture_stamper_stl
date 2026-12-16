@@ -41,3 +41,8 @@ def test_cli_error(tmp_path):
     malo = tmp_path / 'x.pdo'
     malo.write_bytes(b'basura')
     assert main([str(malo), '-o', str(tmp_path / 's')]) == 1
+
+
+def test_prueba_F(tmp_path):
+    assert main(['--prueba-F', '40', '-o', str(tmp_path)]) == 0
+    assert (tmp_path / 'pelicula.pdf').exists() and (tmp_path / 'hoja1.3mf').exists()

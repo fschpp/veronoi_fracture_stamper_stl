@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=pdovoro
+Comment=Color por fractura Voronoi desde Pepakura
+Exec=pdovoro
+Icon=pdovoro
+Categories=Graphics;

@@ -3,11 +3,11 @@
 Rama: `main` · Última actualización: 2026-12-16
 
 ## Current Focus
-La cadena completa funciona por línea de comandos (T00 a T11). La interfaz GTK 4 (T12) está hecha; sigue T13.
+La cadena completa funciona por línea de comandos (T00 a T11). T00 a T13 hechas; sigue la verificación física (README) con Bambu Studio y una A1.
 
 ## Todo List
 ### [ ] Todo
-- [ ] T13: empaquetado, `calibracion.py` (`--cubo`, `--prueba-F`) y lista de verificación física
+- [ ] Verificación física, empezando por `--prueba-F 40`
 - [ ] Tests propios de T08, T09 y T10 (hoy solo cubiertos por `tests/test_pipeline.py`)
 ### [/] In Progress
 - (nada)
@@ -17,6 +17,8 @@ La cadena completa funciona por línea de comandos (T00 a T11). La interfaz GTK 
 - [x] T10 mapa de armado
 - [x] T11 pipeline y `pdovoro-cli`
 - [x] T12 interfaz GTK 4 (`pdovoro`)
+- [x] T13 `install.sh`, `calibracion.py` y lista de verificación
+- [x] Dependencias `networkx` y `lxml`; el usuario confirmó que la GUI exporta bien
 
 ## Latest Blockers/Discoveries
 - `pytest -q`: 44 passed; `xvfb-run -a python -m pdovoro.gui --autotest` sale con 0 (GTK 4.14). Sedán a 150 mm: 63 fragmentos, 2 hojas [43, 20] (el plan dice [41, 22], medido sin normalizar).

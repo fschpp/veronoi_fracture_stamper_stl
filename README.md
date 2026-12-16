@@ -10,8 +10,8 @@ pytest -q
 
 | Tarea | Estado |
 | --- | --- |
-| T00 a T12 | hechas y probadas sobre el sedán P2705 |
-| T13 (empaquetado, calibración) | pendientes |
+| T00 a T13 | hechas y probadas sobre el sedán P2705 |
+| Verificación física | pendiente |
 
 ```
 pdovoro-cli tests/fixtures/P2705.pdo -o salida
@@ -25,6 +25,21 @@ python3 -m venv --system-site-packages .venv && . .venv/bin/activate
 pip install -e '.[dev]'
 pdovoro
 ```
+
+`./install.sh` (con el entorno activado) agrega el lanzador al menú.
+
+## Verificación física (Bambu Studio, A1)
+
+Hacerla en este orden y anotar los resultados.
+
+1. `pdovoro-cli --prueba-F 40 -o salida_F`
+2. Abrir `hoja1.3mf` en Bambu Studio. Si avisa que no es de Bambu Lab y carga solo la geometría, aceptar. No usar el acomodo automático (tecla A) ni mover piezas sueltas. Las piezas deben ser placas de 3 mm apoyadas en la cama, en la misma disposición que la película.
+3. Imprimir `pelicula.pdf` en la láser al 100 %, sin ajustar. Las cruces deben estar a 190 × 220 mm (±0,3).
+4. Transferir: la F debe verse legible y no espejada desde fuera (en el PDF se ve espejada, es correcto).
+5. Juntas de 0,3 mm o menos y desfase del dibujo entre vecinas de 0,5 mm o menos. Si no, ajustar la holgura (0,10 a 0,25) o el sangrado.
+6. Recién entonces, el sedán de 150 mm.
+
+Licencia: GPL-3.0-or-later (el lector PDO es un port de rodrigorc/papercraft).
 
 Ver `PROGRESS.md`.
 

@@ -6,6 +6,8 @@ import time
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+import numpy as np
+
 from .caras import detectar_caras
 from .errores import ErrorEntrada, ErrorMalla
 from .fractura import fracturar
@@ -45,10 +47,11 @@ def analizar_modelo(m, p):
                          f"{inf['aristas_no_variedad']} no variedad")
     caras, lab = detectar_caras(m, p)
     avisos = list(inf['avisos'])
+    escala = p.tamano_mm / np.ptp(m.V, axis=0).max()     # unidades de trabajo -> mm
     for c in caras:
         if c.incluida and not c.convexa:
             avisos.append(f'cara {c.id} no convexa')
-        if c.incluida and c.ancho * p.tamano_mm / 500 < p.ancho_min:
+        if c.incluida and c.ancho * escala < p.ancho_min:
             avisos.append(f'cara {c.id} más angosta que {p.ancho_min:g} mm: puede costar pegarla')
     return Analisis(m, caras, lab, inf, avisos)
 
