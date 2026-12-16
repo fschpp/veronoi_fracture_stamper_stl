@@ -24,3 +24,4 @@ testpaths = ["tests"]
 
 [project.scripts]
 pdovoro-cli = "pdovoro.cli:main"
+pdovoro = "pdovoro.gui.app:main"
