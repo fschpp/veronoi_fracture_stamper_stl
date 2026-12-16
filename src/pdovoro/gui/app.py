@@ -4,6 +4,7 @@ import tempfile
 import time
 from pathlib import Path
 
+import cairo
 import gi
 
 gi.require_version('Gtk', '4.0')
@@ -48,6 +49,11 @@ def main(argv=None):
             else:
                 i = v.resultado.informe
                 print(f"autotest: {i['caras_total']} caras, {i['fragmentos']} piezas, {i['hojas']} hojas")
+                lienzo = cairo.ImageSurface(cairo.FORMAT_ARGB32, 640, 480)
+                visibles = v.vista3d.pintar(cairo.Context(lienzo), 640, 480)
+                print(f'autotest: vista 3D con {visibles} triángulos visibles')
+                if not visibles:
+                    codigo[0] = 1
             app.quit()
             return False
 

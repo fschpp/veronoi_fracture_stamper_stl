@@ -4,8 +4,10 @@ import threading
 
 from gi.repository import Gio, GLib, Gtk
 
-from ..pipeline import Cancelado, analizar, generar
+from ..pdo_io import cargar_modelo
+from ..pipeline import Cancelado, analizar_modelo, generar
 from .estado import validar
+from .vista_3d import Vista3D
 from .vista_hojas import VistaHojas
 
 GRUPOS = {   # campo: (etiqueta, mínimo, máximo, paso, decimales) o lista de opciones
@@ -65,7 +67,9 @@ class Ventana(Gtk.ApplicationWindow):
         pag = Gtk.Box(orientation=1)
         pag.append(self.num_hoja)
         pag.append(self.vista)
+        self.vista3d = Vista3D()
         stack = Gtk.Stack(hexpand=True, vexpand=True)
+        stack.add_titled(self.vista3d, 'vista3d', 'Vista 3D')
         stack.add_titled(Gtk.ScrolledWindow(child=self.lista), 'caras', 'Caras')
         stack.add_titled(pag, 'hojas', 'Hojas')
         self.stack = stack
@@ -187,7 +191,19 @@ class Ventana(Gtk.ApplicationWindow):
         self.analisis = None
         self.lista.remove_all()
         self.vista.mostrar(None, p.hoja, {})
-        self._correr(lambda: analizar(ruta, p), self._analizado)
+        self.vista3d.mostrar(None)
+
+        def trabajo():
+            m = cargar_modelo(ruta, p.arriba)
+            GLib.idle_add(self._previsualizar, m)      # se ve aunque luego falle el análisis
+            return analizar_modelo(m, p)
+
+        self._correr(trabajo, self._analizado)
+
+    def _previsualizar(self, modelo):
+        self.vista3d.mostrar(modelo)
+        self.stack.set_visible_child_name('vista3d')
+        return False
 
     def _analizado(self, a):
         self.analisis = a

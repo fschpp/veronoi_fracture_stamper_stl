@@ -10,7 +10,7 @@ pytest -q
 
 | Tarea | Estado |
 | --- | --- |
-| T00 a T13 | hechas y probadas sobre el sedán P2705 |
+| T00 a T14 | hechas y probadas sobre el sedán P2705 |
 | Verificación física | pendiente |
 
 ```
@@ -27,6 +27,8 @@ pdovoro
 ```
 
 `./install.sh` (con el entorno activado) agrega el lanzador al menú.
+
+Al abrir un .pdo, la pestaña **Vista 3D** muestra el modelo con sus texturas (o los colores de material si no tiene) para revisarlo antes de generar: arrastrar con el botón izquierdo gira, con el derecho o el central mueve, la rueda hace zoom y el doble clic restablece la vista.
 
 ## Verificación física (Bambu Studio, A1)
 
